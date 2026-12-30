@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H4 Mic Bridge</title><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>body{background:#05070d;color:#e8eefc;font-family:system-ui;text-align:center;padding:30px}button{background:#22ff88;border:0;padding:16px 26px;border-radius:12px;font-size:18px;font-weight:700}input{padding:14px;border-radius:10px;font-size:20px;text-align:center}#code{font-size:42px;color:#22ff88;letter-spacing:4px}</style></head>
+<body><h1>🎙️ H4 Mic Bridge</h1><p id="st">Carregando...</p><div id="box"></div><audio id="au" autoplay></audio>
+<script>
+var q=new URLSearchParams(location.search),role=q.get('role')||'send',st=document.getElementById('st'),box=document.getElementById('box');
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+if(role==='recv'){
+ var c=code(),peer=new Peer('h4mic-'+c);
+ peer.on('open',function(){st.textContent='No iPhone, digite este codigo:';box.innerHTML='<div id="code">'+c+'</div><p>Aguardando microfone...</p>'});
+ peer.on('call',function(call){call.answer();call.on('stream',function(s){var a=document.getElementById('au');a.srcObject=s;a.play();st.textContent='Microfone conectado';box.innerHTML='<p>Audio do iPhone tocando no Xbox.</p>'})});
+ peer.on('error',function(e){st.textContent='Erro: '+e.type});
+}else{
+ st.textContent='Digite o codigo que aparece no Xbox:';
+ box.innerHTML='<input id="c" maxlength="6" placeholder="CODIGO"><br><br><button id="b">Conectar microfone</button>';
+ document.getElementById('b').onclick=function(){
+  var c=document.getElementById('c').value.trim().toUpperCase();if(c.length<6)return;
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(s){
+   var peer=new Peer();peer.on('open',function(){var call=peer.call('h4mic-'+c,s);st.textContent='Conectado. Fale no iPhone.';box.innerHTML='<button onclick="location.reload()">Desconectar</button>'});
+   peer.on('error',function(e){st.textContent='Erro: '+e.type});
+  }).catch(function(e){st.textContent='Permita o microfone no Safari.'});
+ };
+}
+</script></body></html>
